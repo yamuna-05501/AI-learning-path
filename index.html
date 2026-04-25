@@ -1,0 +1,622 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Learning Path Designer</title>
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #6366f1;
+            --primary-dark: #4f46e5;
+            --secondary: #06b6d4;
+            --dark: #1f2937;
+            --light: #f9fafb;
+            --gray: #9ca3af;
+            --success: #10b981;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Poppins', sans-serif;
+            color: var(--dark);
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            position: relative;
+            overflow-x: hidden;
+        }
+        
+        body::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: url('https://images.unsplash.com/photo-1519681393784-d120267933ba?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1470&q=80') no-repeat center center;
+            background-size: cover;
+            opacity: 0.15;
+            z-index: -1;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        header {
+            text-align: center;
+            padding: 40px 0;
+            position: relative;
+            animation: fadeInDown 1s ease;
+        }
+        
+        .logo {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        
+        .logo-icon {
+            font-size: 42px;
+            color: var(--primary);
+            background: white;
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            transform-style: preserve-3d;
+            transform: perspective(500px) rotateY(10deg);
+            animation: pulse 2s infinite alternate;
+        }
+        
+        header h1 {
+            font-size: 3rem;
+            font-weight: 700;
+            color: white;
+            text-shadow: 2px 2px 10px rgba(0, 0, 0, 0.3);
+            margin-bottom: 10px;
+        }
+        
+        header p {
+            font-size: 1.2rem;
+            color: rgba(255, 255, 255, 0.9);
+            max-width: 600px;
+            margin: 0 auto;
+        }
+        
+        .card {
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 15px 50px rgba(0, 0, 0, 0.1);
+            margin-bottom: 40px;
+            transform-style: preserve-3d;
+            transition: transform 0.5s ease, box-shadow 0.5s ease;
+        }
+        
+        .card:hover {
+            transform: translateY(-10px) rotateX(5deg);
+            box-shadow: 0 25px 60px rgba(0, 0, 0, 0.15);
+        }
+        
+        h2 {
+            font-size: 1.8rem;
+            margin-bottom: 20px;
+            color: var(--primary-dark);
+            position: relative;
+            display: inline-block;
+        }
+        
+        h2::after {
+            content: "";
+            position: absolute;
+            bottom: -10px;
+            left: 0;
+            width: 50px;
+            height: 4px;
+            background: var(--secondary);
+            border-radius: 2px;
+        }
+        
+        form {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 20px;
+        }
+        
+        label {
+            font-weight: 500;
+            margin-bottom: 8px;
+            display: block;
+            color: var(--dark);
+        }
+        
+        input, select, textarea {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid #e5e7eb;
+            border-radius: 12px;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+        }
+        
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.2);
+        }
+        
+        .btn-submit {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+            color: white;
+            border: none;
+            padding: 16px 30px;
+            border-radius: 12px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 10px 20px rgba(99, 102, 241, 0.3);
+            transform: translateY(0);
+        }
+        
+        .btn-submit:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 15px 25px rgba(99, 102, 241, 0.4);
+        }
+        
+        .btn-submit:active {
+            transform: translateY(0);
+        }
+        
+        .roadmap {
+            display: none;
+        }
+        
+        .roadmap-header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        
+        .path-title {
+            font-size: 2.2rem;
+            color: var(--primary-dark);
+            margin-bottom: 10px;
+        }
+        
+        .path-description {
+            font-size: 1.1rem;
+            color: var(--dark);
+            max-width: 800px;
+            margin: 0 auto;
+        }
+        
+        .roadmap-section {
+            margin-bottom: 40px;
+        }
+        
+        .section-title {
+            font-size: 1.5rem;
+            color: var(--primary);
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #e5e7eb;
+        }
+        
+        .items-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+        }
+        
+        .item-card {
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            border-left: 4px solid var(--primary);
+        }
+        
+        .item-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+        }
+        
+        .item-title {
+            font-size: 1.2rem;
+            font-weight: 600;
+            margin-bottom: 10px;
+            color: var(--primary-dark);
+        }
+        
+        .item-detail {
+            font-size: 0.9rem;
+            color: var(--dark);
+            margin-bottom: 5px;
+        }
+        
+        .item-link {
+            display: inline-block;
+            margin-top: 10px;
+            color: var(--primary);
+            text-decoration: none;
+            font-weight: 500;
+        }
+        
+        .item-link:hover {
+            text-decoration: underline;
+        }
+        
+        .timeline {
+            position: relative;
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+        
+        .timeline::after {
+            content: '';
+            position: absolute;
+            width: 6px;
+            background-color: var(--primary);
+            top: 0;
+            bottom: 0;
+            left: 50%;
+            margin-left: -3px;
+            border-radius: 3px;
+        }
+        
+        .timeline-item {
+            padding: 10px 40px;
+            position: relative;
+            width: 50%;
+            box-sizing: border-box;
+        }
+        
+        .timeline-item:nth-child(odd) {
+            left: 0;
+        }
+        
+        .timeline-item:nth-child(even) {
+            left: 50%;
+        }
+        
+        .timeline-content {
+            padding: 20px;
+            background-color: white;
+            position: relative;
+            border-radius: 12px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+        
+        .timeline-week {
+            font-weight: bold;
+            color: var(--primary);
+            margin-bottom: 10px;
+        }
+        
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 40px 0;
+        }
+        
+        .spinner {
+            width: 50px;
+            height: 50px;
+            border: 5px solid rgba(99, 102, 241, 0.2);
+            border-radius: 50%;
+            border-top-color: var(--primary);
+            animation: spin 1s linear infinite;
+            margin: 0 auto 20px;
+        }
+        
+        footer {
+            text-align: center;
+            padding: 30px 0;
+            color: rgba(255, 255, 255, 0.8);
+            font-size: 0.9rem;
+        }
+        
+        /* Animations */
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        
+        @keyframes fadeInDown {
+            from {
+                opacity: 0;
+                transform: translateY(-30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        @keyframes pulse {
+            0% { transform: perspective(500px) rotateY(10deg) scale(1); }
+            100% { transform: perspective(500px) rotateY(10deg) scale(1.05); }
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        .fadeIn {
+            animation: fadeIn 1s ease;
+        }
+        
+        /* Responsive styles */
+        @media (min-width: 768px) {
+            form {
+                grid-template-columns: 1fr 1fr;
+            }
+            
+            .full-width {
+                grid-column: span 2;
+            }
+        }
+        
+        @media (max-width: 768px) {
+            header h1 {
+                font-size: 2.2rem;
+            }
+            
+            .timeline::after {
+                left: 31px;
+            }
+            
+            .timeline-item {
+                width: 100%;
+                padding-left: 70px;
+                padding-right: 25px;
+            }
+            
+            .timeline-item:nth-child(even) {
+                left: 0;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="logo">
+                <div class="logo-icon">
+                    <i class="fas fa-brain"></i>
+                </div>
+            </div>
+            <h1>AI Learning Path Designer</h1>
+            <p>Personalize your learning journey based on your skills, interests, and goals!</p>
+        </header>
+
+        <section id="inputs" class="card fadeIn">
+            <h2>Enter Your Information</h2>
+            <form id="learningForm">
+                <div>
+                    <label for="skillLevel">Skill Level:</label>
+                    <select id="skillLevel" name="skillLevel" required>
+                        <option value="">Select your level</option>
+                        <option value="beginner">Beginner</option>
+                        <option value="intermediate">Intermediate</option>
+                        <option value="advanced">Advanced</option>
+                    </select>
+                </div>
+
+                <div>
+                    <label for="interest">Area of Interest:</label>
+                    <input type="text" id="interest" name="interest" placeholder="e.g., Web Development, Data Science" required>
+                </div>
+
+                <div class="full-width">
+                    <label for="languages">Programming Languages (comma separated):</label>
+                    <input type="text" id="languages" name="languages" placeholder="e.g., Python, JavaScript, Java">
+                </div>
+
+                <div class="full-width">
+                    <label for="tools">Tools/Libraries/Frameworks (comma separated):</label>
+                    <input type="text" id="tools" name="tools" placeholder="e.g., React, TensorFlow, Django">
+                </div>
+
+                <div class="full-width">
+                    <label for="goal">Learning Goal:</label>
+                    <input type="text" id="goal" name="goal" placeholder="e.g., Become a full-stack developer" required>
+                </div>
+
+                <div class="full-width">
+                    <button type="submit" class="btn-submit">Generate My Learning Path</button>
+                </div>
+            </form>
+        </section>
+
+        <div class="loading" id="loading">
+            <div class="spinner"></div>
+            <p>Generating your personalized learning path...</p>
+        </div>
+
+        <section id="roadmap" class="roadmap card">
+            <div class="roadmap-header">
+                <h2 class="path-title" id="pathTitle">Your Learning Path</h2>
+                <p class="path-description" id="pathDescription"></p>
+            </div>
+            
+            <div class="roadmap-content" id="roadmapContent">
+                <!-- Content will be dynamically inserted here -->
+            </div>
+        </section>
+
+        <footer>
+            <p>&copy; 2023 AI Learning Path Designer | All rights reserved</p>
+        </footer>
+    </div>
+
+    <script>
+        document.getElementById('learningForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            // Show loading animation
+            document.getElementById('loading').style.display = 'block';
+            document.getElementById('roadmap').style.display = 'none';
+            
+            const formData = new FormData(this);
+            
+            fetch('/generate-roadmap', {
+                method: 'POST',
+                body: formData
+            })
+            .then(response => response.json())
+            .then(data => {
+                // Hide loading animation
+                document.getElementById('loading').style.display = 'none';
+                
+                if (data.error) {
+                    alert('Error: ' + data.error);
+                    return;
+                }
+                
+                // Display the roadmap
+                displayRoadmap(data);
+            })
+            .catch(error => {
+                document.getElementById('loading').style.display = 'none';
+                alert('Error: ' + error);
+            });
+        });
+        
+        function displayRoadmap(data) {
+            // Set title and description
+            document.getElementById('pathTitle').textContent = data.title || 'Your Learning Path';
+            document.getElementById('pathDescription').textContent = data.description || '';
+            
+            // Clear previous content
+            const roadmapContent = document.getElementById('roadmapContent');
+            roadmapContent.innerHTML = '';
+            
+            // Create sections for each part of the roadmap
+            if (data.courses && data.courses.length > 0) {
+                const coursesSection = createSection('Recommended Courses', data.courses.map(course => `
+                    <div class="item-card">
+                        <div class="item-title">${course.name}</div>
+                        <div class="item-detail"><strong>Platform:</strong> ${course.platform || 'N/A'}</div>
+                        <div class="item-detail"><strong>Level:</strong> ${course.level || 'N/A'}</div>
+                        <div class="item-detail"><strong>Duration:</strong> ${course.duration || 'N/A'}</div>
+                        ${course.link ? `<a href="${course.link}" target="_blank" class="item-link">View Course</a>` : ''}
+                    </div>
+                `).join(''));
+                roadmapContent.appendChild(coursesSection);
+            }
+            
+            if (data.projects && data.projects.length > 0) {
+                const projectsSection = createSection('Hands-on Projects', data.projects.map(project => `
+                    <div class="item-card">
+                        <div class="item-title">${project.name}</div>
+                        <div class="item-detail">${project.description || ''}</div>
+                        <div class="item-detail"><strong>Technologies:</strong> ${project.technologies ? project.technologies.join(', ') : 'N/A'}</div>
+                        <div class="item-detail"><strong>Duration:</strong> ${project.duration || 'N/A'}</div>
+                    </div>
+                `).join(''));
+                roadmapContent.appendChild(projectsSection);
+            }
+            
+            if (data.checkpoints && data.checkpoints.length > 0) {
+                const checkpointsSection = createSection('Progress Checkpoints', data.checkpoints.map(checkpoint => `
+                    <div class="item-card">
+                        <div class="item-title">${checkpoint.name}</div>
+                        <div class="item-detail">${checkpoint.description || ''}</div>
+                        <div class="item-detail"><strong>Week:</strong> ${checkpoint.week || 'N/A'}</div>
+                    </div>
+                `).join(''));
+                roadmapContent.appendChild(checkpointsSection);
+            }
+            
+            if (data.tutorials && data.tutorials.length > 0) {
+                const tutorialsSection = createSection('Tutorials & Resources', data.tutorials.map(tutorial => `
+                    <div class="item-card">
+                        <div class="item-title">${tutorial.name}</div>
+                        <div class="item-detail"><strong>Type:</strong> ${tutorial.type || 'N/A'}</div>
+                        <div class="item-detail"><strong>Duration:</strong> ${tutorial.duration || 'N/A'}</div>
+                        ${tutorial.link ? `<a href="${tutorial.link}" target="_blank" class="item-link">View Tutorial</a>` : ''}
+                    </div>
+                `).join(''));
+                roadmapContent.appendChild(tutorialsSection);
+            }
+            
+            if (data.certifications && data.certifications.length > 0) {
+                const certificationsSection = createSection('Certifications', data.certifications.map(certification => `
+                    <div class="item-card">
+                        <div class="item-title">${certification.name}</div>
+                        <div class="item-detail"><strong>Issuer:</strong> ${certification.issuer || 'N/A'}</div>
+                        <div class="item-detail"><strong>Duration:</strong> ${certification.duration || 'N/A'}</div>
+                        ${certification.link ? `<a href="${certification.link}" target="_blank" class="item-link">View Certification</a>` : ''}
+                    </div>
+                `).join(''));
+                roadmapContent.appendChild(certificationsSection);
+            }
+            
+            if (data.platforms && data.platforms.length > 0) {
+                const platformsSection = createSection('Learning Platforms', data.platforms.map(platform => `
+                    <div class="item-card">
+                        <div class="item-title">${platform.name}</div>
+                        <div class="item-detail">${platform.description || ''}</div>
+                        ${platform.link ? `<a href="${platform.link}" target="_blank" class="item-link">Visit Platform</a>` : ''}
+                    </div>
+                `).join(''));
+                roadmapContent.appendChild(platformsSection);
+            }
+            
+            if (data.timeline && data.timeline.length > 0) {
+                const timelineSection = document.createElement('div');
+                timelineSection.className = 'roadmap-section';
+                timelineSection.innerHTML = `
+                    <h3 class="section-title">Learning Timeline</h3>
+                    <div class="timeline">
+                        ${data.timeline.map(week => `
+                            <div class="timeline-item">
+                                <div class="timeline-content">
+                                    <div class="timeline-week">Week ${week.week}</div>
+                                    <div><strong>Topics:</strong> ${week.topics ? week.topics.join(', ') : 'N/A'}</div>
+                                    <div><strong>Activities:</strong> ${week.activities ? week.activities.join(', ') : 'N/A'}</div>
+                                </div>
+                            </div>
+                        `).join('')}
+                    </div>
+                `;
+                roadmapContent.appendChild(timelineSection);
+            }
+            
+            // Show the roadmap section
+            document.getElementById('roadmap').style.display = 'block';
+            
+            // Scroll to roadmap
+            document.getElementById('roadmap').scrollIntoView({ behavior: 'smooth' });
+        }
+        
+        function createSection(title, content) {
+            const section = document.createElement('div');
+            section.className = 'roadmap-section';
+            section.innerHTML = `
+                <h3 class="section-title">${title}</h3>
+                <div class="items-container">
+                    ${content}
+                </div>
+            `;
+            return section;
+        }
+    </script>
+</body>
+</html>
